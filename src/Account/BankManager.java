@@ -1,26 +1,30 @@
 package Account;
-
-import Person.Employee;
-import Person.Gerente;
-import Person.Person;
-import Person.User;
+import Person.*;
 
 public class BankManager {
+
+    // Este método es la clave de los permisos
     public void ejecutarCrearCuenta(Person ejecutor, User cliente) {
+
+        // El operador 'instanceof' comprueba el permiso real
         if (ejecutor instanceof Gerente) {
             System.out.println("Acceso Gerente: Creando cuenta con privilegios elevados...");
-            this.realizarOperacion(cliente);
-        } else if (ejecutor instanceof Employee) {
+            realizarOperacion(cliente);
+        }
+        else if (ejecutor instanceof Employee) {
             System.out.println("Acceso Empleado: Creando cuenta estándar...");
-            this.realizarOperacion(cliente);
-        } else {
+            realizarOperacion(cliente);
+        }
+        else {
+            // Si el ejecutor es un User (Cliente), denegamos
             System.out.println("ERROR: El usuario " + ejecutor.name + " es un Cliente.");
             System.out.println("Permisos insuficientes. Solo empleados o gerentes pueden crear cuentas.");
         }
-
     }
 
     private void realizarOperacion(User cliente) {
+        // Aquí llamas a tu lógica de BankAccount
         System.out.println("Cuenta creada con éxito para el cliente: " + cliente.name);
     }
 }
+

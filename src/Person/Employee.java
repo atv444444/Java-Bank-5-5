@@ -11,6 +11,7 @@ public class Employee extends Person {
     public Employee(String name, String password, String birthDate, int employeeId) {
         super(name, password, birthDate);
         this.employeeId = employeeId;
+        // Actualizar el último ID
         if (employeeId > lastEmployeeId) {
             lastEmployeeId = employeeId;
         }
@@ -19,90 +20,75 @@ public class Employee extends Person {
 
     public User registerUser() {
         Scanner sc = new Scanner(System.in);
-        int nextUserId = 0;
-        boolean checkP = false;
-        boolean checkD = false;
-        System.out.println("Please enter your name and surnames");
-        String name = sc.nextLine();
-        System.out.println("Please enter your password");
-        String password = sc.nextLine();
+        String name, birthdate, password;
 
-        for(boolean var11 = this.checkPassword(password); !var11; var11 = this.checkPassword(password)) {
-            System.out.println("The password you entered is incorrect");
-            System.out.println("The password must contain:");
+        System.out.println("\n--- REGISTER NEW USER ---");
+        System.out.print("Enter user's name and surnames: ");
+        name = sc.nextLine();
+
+        // Validar contraseña
+        while (true) {
+            System.out.print("Enter password: ");
+            password = sc.nextLine();
+            if (checkPassword(password)) {
+                break;
+            }
+            System.out.println("Password must contain:");
+            System.out.println("* At least 8 characters");
             System.out.println("* 1 uppercase letter");
             System.out.println("* 1 lowercase letter");
             System.out.println("* 1 number");
-            System.out.println("* 1 special character");
-            password = sc.nextLine();
+            System.out.println("* 1 special character (@#$%^&+=)");
         }
 
-        System.out.println("Please enter your birthdate (dd/mm/yyyy)");
-        String birthdate = sc.nextLine();
-
-        for(boolean var12 = this.checkDate(birthdate); !var12; var12 = this.checkDate(birthdate)) {
-            System.out.println("The date you entered is incorrect, please try again");
-            System.out.println("Remember to use the following format: dd/mm/yyyy");
+        // Validar fecha
+        while (true) {
+            System.out.print("Enter birthdate (dd/mm/yyyy): ");
             birthdate = sc.nextLine();
+            if (checkDate(birthdate)) {
+                break;
+            }
+            System.out.println("Invalid date format. Use dd/mm/yyyy");
         }
 
-        ++nextUserId;
-        String newId = this.createId(nextUserId);
-        User newUser = new User(name, password, birthdate, newId);
-        System.out.println("The register process has ended");
-        System.out.println("Your data:");
-        System.out.println("Name: " + name);
-        System.out.println("Birthdate: " + birthdate);
-        System.out.println("Password: " + password);
-        System.out.println("Id: " + newId);
+        // Generar ID único
+        String userId = "U" + String.format("%07d", System.currentTimeMillis() % 10000000);
+        User newUser = new User(name, password, birthdate, userId);
+
+        System.out.println("\nUser registered successfully!");
+        System.out.println("User ID: " + userId);
         return newUser;
     }
 
+    @Override
     public boolean checkPassword(String password) {
         String pattern = "(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=])(?=\\S+$).{8,}";
         return password.matches(pattern);
     }
 
+    @Override
     public boolean checkDate(String date) {
-        String regex = "/";
-        String[] myArray = date.split(regex);
-        int element1 = Integer.parseInt(myArray[0]);
-        int element2 = Integer.parseInt(myArray[1]);
-        int element3 = Integer.parseInt(myArray[2]);
-        int year = Year.now().getValue();
-        if (element1 <= 32 && element1 >= 0) {
-            if ((element2 == 4 || element2 == 6 || element2 == 9 || element2 == 11) && element1 > 30) {
-                return false;
-            } else {
-                if (element2 == 2) {
-                    if (element3 % 4 == 0) {
-                        if (element1 > 29) {
-                            return false;
-                        }
-                    } else if (element1 > 28) {
-                        return false;
-                    }
-                }
+        try {
+            String[] parts = date.split("/");
+            if (parts.length != 3) return false;
 
-                return element3 >= 1900 && element3 <= year;
+            int day = Integer.parseInt(parts[0]);
+            int month = Integer.parseInt(parts[1]);
+            int year = Integer.parseInt(parts[2]);
+            int currentYear = Year.now().getValue();
+
+            if (year < 1900 || year > currentYear) return false;
+            if (month < 1 || month > 12) return false;
+
+            int[] daysInMonth = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+            if (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) {
+                daysInMonth[1] = 29;
             }
-        } else {
+
+            return day >= 1 && day <= daysInMonth[month - 1];
+        } catch (Exception e) {
             return false;
         }
-    }
-
-    public String createId(int id) {
-        String newId = "";
-
-        for(int i = String.valueOf(id).length(); i < 8; ++i) {
-            newId = "0" + newId;
-        }
-
-        return newId;
-    }
-
-    public BankAccount createBankAccount() {
-        return null;
     }
 }
 

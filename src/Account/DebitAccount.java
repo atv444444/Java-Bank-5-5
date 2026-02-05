@@ -16,7 +16,7 @@ public abstract class DebitAccount extends BankAccount {
         this.sc = new Scanner(System.in);
     }
 
-    public void deposit(int amount) {
+    public void deposit(double amount) {
         double saldoAnterior = this.balance;
         this.balance += (double)amount;
         this.addMovement("Deposit", (double)amount, "Déposito de efectivo en ", "cuenta bancaria");
@@ -25,7 +25,7 @@ public abstract class DebitAccount extends BankAccount {
         System.out.println("New Balance: " + this.balance + "€");
     }
 
-    public void withdraw(int amount) {
+    public void withdraw(double amount) {
         if (this.balance < (double)amount) {
             System.out.println("Insufficient funds");
         } else {
@@ -45,13 +45,19 @@ public abstract class DebitAccount extends BankAccount {
             String destinationAcc = this.sc.nextLine();
             System.out.println("Please enter the amount to be transferred (With decimals)\n");
             amount = this.sc.nextDouble();
-            if (amount > this.balance) {
+            if(amount > this.balance){
                 System.out.println("Insufficient funds");
             } else {
+                // Realizar transferencia
                 this.balance -= amount;
-                destinationAcc = destinationAcc + amount;
-                this.addMovement("Transfer out", (double)0.0F, "Transferencia a cuenta ", "Esta cuenta" + destinationAcc);
+                destinationAcc += amount;
+
+                // Registrar movimiento en cuenta origen
+                this.addMovement("Transfer out", 0.0, "Transferencia a cuenta ", "Esta cuenta" + destinationAcc);
+
+                // Registrar movimiento en cuenta destino
                 destination.addMovement("Transfer in", amount, "Transferencia de cuenta ", this.getIBAN());
+
                 System.out.println("Operation successful");
                 System.out.println("New balance in " + this.accNumber + " is: " + this.balance);
                 System.out.println("New balance in " + destinationAcc + " is: " + destination.getIBAN());
@@ -62,7 +68,7 @@ public abstract class DebitAccount extends BankAccount {
 
     }
 
-    public void rechargeSIM(int amount) {
+    public void rechargeSIM(double amount) {
         try {
             System.out.println("Input the destination phone number\n");
 

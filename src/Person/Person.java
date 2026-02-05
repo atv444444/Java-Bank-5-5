@@ -12,7 +12,7 @@ public abstract class Person {
         this.birthDate = birthDate;
     }
 
-    abstract boolean checkPassword(String var1);
+    abstract boolean checkPassword(String password);
 
-    abstract boolean checkDate(String var1);
+    abstract boolean checkDate(String date);
 }

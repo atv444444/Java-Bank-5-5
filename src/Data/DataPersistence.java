@@ -1,7 +1,7 @@
 package Data;
 
 import Account.BankAccount;
-import Person.Person;
+import Person.*;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
