@@ -1,10 +1,12 @@
 package Account;
 
 import Person.User;
+
+import java.io.Serializable;
 import java.util.InputMismatchException;
 import java.util.Scanner;
 
-public abstract class CreditAccount extends BankAccount {
+public abstract class CreditAccount extends BankAccount implements Serializable {
     protected double creditLimit = 0.0;
     protected double creditPercentage = 0.0;
 

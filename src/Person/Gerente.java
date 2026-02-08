@@ -1,8 +1,9 @@
 package Person;
 
+import java.io.Serializable;
 import java.util.Scanner;
 
-public class Gerente extends Employee {
+public class Gerente extends Employee implements Serializable {
 
     public Gerente(String name, String password, String birthDate, int employeeId) {
         super(name, password, birthDate, employeeId);

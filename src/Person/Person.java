@@ -1,6 +1,8 @@
 package Person;
 
-public abstract class Person {
+import java.io.Serializable;
+
+public abstract class Person implements Serializable {
     public String name = "";
     public String birthDate = "";
     public String password = "";

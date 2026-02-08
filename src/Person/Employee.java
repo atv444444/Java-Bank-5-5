@@ -1,10 +1,12 @@
 package Person;
 
 import Account.BankAccount;
+
+import java.io.Serializable;
 import java.time.Year;
 import java.util.Scanner;
 
-public class Employee extends Person {
+public class Employee extends Person implements Serializable {
     final int employeeId;
     public static int lastEmployeeId = 0;
 

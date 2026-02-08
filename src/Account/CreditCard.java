@@ -1,6 +1,8 @@
 package Account;
 
-public class CreditCard extends Card {
+import java.io.Serializable;
+
+public class CreditCard extends Card implements Serializable {
     private static final long serialVersionUID = 1L;
     private double creditLimit;
     private double availableCredit;

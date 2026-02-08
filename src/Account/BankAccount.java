@@ -129,4 +129,6 @@ public abstract class BankAccount implements Accounting, Serializable {
     public String getIBAN() { return IBAN; }
     public double getBalance() { return balance; }
     public void setBalance(double balance) { this.balance = balance; }
+
+    public List<Movement> getMovements() { return movements; }
 }

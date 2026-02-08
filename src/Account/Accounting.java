@@ -2,6 +2,8 @@
 
 package Account;
 
+import java.io.Serializable;
+
 interface Accounting {
     void deposit(double amount);
 

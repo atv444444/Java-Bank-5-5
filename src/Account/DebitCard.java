@@ -1,6 +1,8 @@
 package Account;
 
-public class DebitCard extends Card {
+import java.io.Serializable;
+
+public class DebitCard extends Card implements Serializable {
     private static final long serialVersionUID = 1L;
     private double dailyWithdrawalLimit;
     private double todayWithdrawn;

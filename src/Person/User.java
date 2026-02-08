@@ -2,6 +2,8 @@ package Person;
 
 import Account.BankAccount;
 import Account.StandardCreditAccount;
+
+import java.io.Serializable;
 import java.time.Year;
 import java.util.ArrayList;
 
@@ -11,7 +13,7 @@ import java.util.ArrayList;
  * * @author Gemini
  * @version 2.1
  */
-public class User extends Person {
+public class User extends Person implements Serializable {
     /** Identificador único del usuario (DNI/NIE). */
     public String id = "";
 

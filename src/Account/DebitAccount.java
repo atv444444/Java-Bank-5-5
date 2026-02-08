@@ -1,45 +1,40 @@
 package Account;
 
-import java.util.InputMismatchException;
+import java.io.Serializable;
 import java.util.Scanner;
 
-public abstract class DebitAccount extends BankAccount {
-    Scanner sc;
+public abstract class DebitAccount extends BankAccount implements Serializable {
 
     public DebitAccount(String entity, String office, String accNumber, String dc, String IBAN, String accountAlias) {
         super(entity, office, accNumber, dc, IBAN, accountAlias);
-        this.sc = new Scanner(System.in);
     }
 
     public DebitAccount(String entity, String office, String accNumber, String dc, String IBAN) {
         super(entity, office, accNumber, dc, IBAN);
-        this.sc = new Scanner(System.in);
     }
 
     public void deposit(double amount) {
-        double saldoAnterior = this.balance;
         this.balance += (double)amount;
         this.addMovement("Deposit", (double)amount, "Déposito de efectivo en ", "cuenta bancaria");
-        System.out.println("Deposited " + amount + "€");
-        System.out.println("Balance before: " + saldoAnterior + "€");
-        System.out.println("New Balance: " + this.balance + "€");
     }
 
     public void withdraw(double amount) {
-        if (this.balance < (double)amount) {
-            System.out.println("Insufficient funds");
+        if (this.balance >= amount) {
+            this.balance -= amount;
+            this.addMovement("Withdraw", -amount, "Withdraw without scanner", "");
         } else {
-            double saldoAnterior = this.balance;
-            this.balance -= (double)amount;
-            this.addMovement("Withdraw", (double)amount, "Retiro en cajero de: ", "€");
-            System.out.println("Operation successful");
-            System.out.println("Balance after: " + saldoAnterior + "€");
-            System.out.println("New balance is: " + this.balance);
+            System.out.println("Insufficient funds");
         }
-
     }
 
     public void transfer(double amount, BankAccount destination) {
+        if (this.balance >= amount) {
+            this.balance -= amount;
+            this.addMovement("Withdraw", -amount, "Withdraw without scanner", "");
+        } else {
+            System.out.println("Insufficient funds");
+        }
+    /**
         try {
             System.out.println("Please enter the destination account number\n");
             String destinationAcc = this.sc.nextLine();
@@ -64,31 +59,18 @@ public abstract class DebitAccount extends BankAccount {
             }
         } catch (InputMismatchException e) {
             System.out.println(e.getMessage());
-        }
+        }*/
 
     }
 
     public void rechargeSIM(double amount) {
-        try {
-            System.out.println("Input the destination phone number\n");
-
-            String number;
-            for(number = this.sc.nextLine(); number.length() != 9 || !number.matches("\\d+"); number = this.sc.nextLine()) {
-                System.out.println("Please enter a valid phone number (9 digits)\n");
-            }
 
             if (this.balance >= (double)amount) {
                 this.balance -= (double)amount;
-                this.addMovement("Recharge", (double)amount, "Recarga SIM al número ", " " + number);
-                System.out.println("Recharge succesful for number: " + number);
-                System.out.println("Amount: " + amount);
-                System.out.println("New balance: " + this.balance);
+                this.addMovement("Recharge", (double)amount, "Recarga SIM al número ", "");
             } else {
                 System.out.println("Insufficient funds.");
             }
-        } catch (InputMismatchException e) {
-            System.out.println(e.getMessage());
-        }
 
     }
 }

@@ -1,7 +1,9 @@
 package Account;
 import Person.*;
 
-public class BankManager {
+import java.io.Serializable;
+
+public class BankManager implements Serializable {
 
     // Este método es la clave de los permisos
     public void ejecutarCrearCuenta(Person ejecutor, User cliente) {
