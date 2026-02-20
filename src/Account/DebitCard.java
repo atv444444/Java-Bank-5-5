@@ -2,10 +2,18 @@ package Account;
 
 import java.io.Serializable;
 
+/**
+ * Tarjeta de débito vinculada directamente a la cuenta.
+ * Los pagos y retiros descuentan del saldo de la cuenta.
+ * Tiene un límite diario de retiro.
+ *
+ * @author Scrum5
+ * @version 4.1
+ */
 public class DebitCard extends Card implements Serializable {
     private static final long serialVersionUID = 1L;
-    private double dailyWithdrawalLimit;
-    private double todayWithdrawn;
+    private double dailyWithdrawalLimit;    // Límite diario de retiro
+    private double todayWithdrawn;          // Cantidad retirada hoy
 
     public DebitCard(BankAccount linkedAccount, String cardHolder) {
         super(linkedAccount, cardHolder, "DEBIT");

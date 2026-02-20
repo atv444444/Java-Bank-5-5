@@ -14,4 +14,3 @@ public class Main {
         System.out.println("Aplicación cerrada. ¡Hasta pronto!");
     }
 }
-

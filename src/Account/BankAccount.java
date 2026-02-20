@@ -1,11 +1,20 @@
 package Account;
-import Person.User;
+
+import Person.*;
+
 import java.io.Serializable;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
+/**
+ * Clase abstracta que representa una cuenta bancaria genérica.
+ * Contiene atributos comunes y métodos para gestión de tarjetas y movimientos.
+ *
+ * @author Scrum5
+ * @version 4.1
+ */
 public abstract class BankAccount implements Accounting, Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -18,7 +27,9 @@ public abstract class BankAccount implements Accounting, Serializable {
     public List<Card> cards = new ArrayList<>();
     protected transient Scanner sc = new Scanner(System.in);
     public List<Movement> movements = new ArrayList<>();
-
+    /**
+     * Constructor principal.
+     */
     public BankAccount(String entity, String office, String accNumber, String dc, String IBAN, String accountAlias) {
         this.entity = entity;
         this.office = office;
@@ -28,7 +39,9 @@ public abstract class BankAccount implements Accounting, Serializable {
         this.accountAlias = accountAlias;
         this.balance = 0.0;
     }
-
+    /**
+     * Constructor con alias por defecto.
+     */
     public BankAccount(String entity, String office, String accNumber, String dc, String IBAN) {
         this(entity, office, accNumber, dc, IBAN, "Account " + accNumber);
     }
@@ -59,7 +72,7 @@ public abstract class BankAccount implements Accounting, Serializable {
             System.out.println((i + 1) + ". " + cards.get(i));
         }
     }
-
+    // ===== Cálculo de DC e IBAN =====
     public static String calcDC(String entidad, String oficina, String cuenta) {
         String e = String.format("%04d", Integer.parseInt(entidad));
         String o = String.format("%04d", Integer.parseInt(oficina));
@@ -92,7 +105,10 @@ public abstract class BankAccount implements Accounting, Serializable {
         int cd = 98 - resto;
         return "ES" + String.format("%02d", cd) + bban;
     }
-
+    /**
+     * Permite al usuario cambiar el alias de la cuenta.
+     * (Se usa desde la consola, aunque no es lo más recomendable en una arquitectura MVC)
+     */
     public String changeAccountAlias() {
         if (sc == null) sc = new Scanner(System.in);
         System.out.println("Do you want to give an alias to your account? (yes/no)");
@@ -104,12 +120,13 @@ public abstract class BankAccount implements Accounting, Serializable {
         return this.accountAlias;
     }
 
-    // Métodos abstractos (sin implementación concreta)
+    // MÉTODOS ABSTRACTOS - MODIFICAR rechargeSIM para incluir phoneNumber
     public abstract void deposit(double amount);
     public abstract void withdraw(double amount);
     public abstract void transfer(double amount, BankAccount targetAccount);
-    public abstract void rechargeSIM(double amount);
+    public abstract void rechargeSIM(double amount, String phoneNumber); // MODIFICADO
 
+    // ===== Gestión de movimientos =====
     public void addMovement(String type, double monto, String description, String targetAccount) {
         Movement movement = new Movement(type, monto, this.balance, description, targetAccount);
         movements.add(movement);
@@ -125,10 +142,16 @@ public abstract class BankAccount implements Accounting, Serializable {
             System.out.println(movements.get(i));
         }
     }
-
+    // ===== Getters y setters =====
     public String getIBAN() { return IBAN; }
     public double getBalance() { return balance; }
     public void setBalance(double balance) { this.balance = balance; }
 
     public List<Movement> getMovements() { return movements; }
+
+    @Override
+    public String toString() {
+        return String.format("Cuenta: %s - IBAN: %s - Saldo: $%.2f",
+                accountAlias, IBAN, balance);
+    }
 }

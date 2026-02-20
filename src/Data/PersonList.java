@@ -5,11 +5,18 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Contenedor serializable para listas de personas.
+ * Se usa para guardar y cargar datos en archivos.
+ *
+ * @author Scrum5
+ * @version 4.0
+ */
 public class PersonList implements Serializable {
     private List<Person> persons;
 
     public PersonList() {
-        this.persons = new ArrayList();
+        this.persons = new ArrayList<>();
     }
 
     public PersonList(List<Person> persons) {

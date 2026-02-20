@@ -1,25 +1,33 @@
 package Person;
 
-import Account.BankAccount;
-
+import Account.*;
 import java.io.Serializable;
 import java.time.Year;
+import java.util.List;
 import java.util.Scanner;
+import java.util.stream.Collectors;
 
+/**
+ * Representa a un empleado del banco (no gerente).
+ * Puede registrar nuevos clientes.
+ *
+ * @author Scrum5
+ * @version 4.0
+ */
 public class Employee extends Person implements Serializable {
-    final int employeeId;
+    int employeeId;
     public static int lastEmployeeId = 0;
 
     public Employee(String name, String password, String birthDate, int employeeId) {
         super(name, password, birthDate);
-        this.employeeId = employeeId;
-        // Actualizar el último ID
-        if (employeeId > lastEmployeeId) {
-            lastEmployeeId = employeeId;
-        }
+        this.employeeId = ++lastEmployeeId;
+        this.active = true;
 
     }
-
+    /**
+     * Registra un nuevo cliente (User) en el sistema.
+     * Pide los datos por consola y valida formato.
+     */
     public User registerUser() {
         Scanner sc = new Scanner(System.in);
         String name, birthdate, password;
@@ -28,38 +36,52 @@ public class Employee extends Person implements Serializable {
         System.out.print("Enter user's name and surnames: ");
         name = sc.nextLine();
 
-        // Validar contraseña
-        while (true) {
-            System.out.print("Enter password: ");
+        System.out.print("Fecha de nacimiento (DD/MM/AAAA): ");
+        birthDate = sc.nextLine();
+        if (!checkDate(birthDate)) {
+            System.out.println("Fecha no válida.");
+            return null;
+        }
+
+        System.out.print("DNI/NIE: ");
+        String id = sc.nextLine();
+
+        password = "";
+        do {
+            System.out.print("Contraseña (mínimo 8 caracteres, mayúscula, minúscula, número y símbolo): ");
             password = sc.nextLine();
-            if (checkPassword(password)) {
-                break;
+            if (!checkPassword(password)) {
+                System.out.println("La contraseña no cumple los requisitos de seguridad.");
             }
-            System.out.println("Password must contain:");
-            System.out.println("* At least 8 characters");
-            System.out.println("* 1 uppercase letter");
-            System.out.println("* 1 lowercase letter");
-            System.out.println("* 1 number");
-            System.out.println("* 1 special character (@#$%^&+=)");
-        }
+        } while (!checkPassword(password));
 
-        // Validar fecha
-        while (true) {
-            System.out.print("Enter birthdate (dd/mm/yyyy): ");
-            birthdate = sc.nextLine();
-            if (checkDate(birthdate)) {
-                break;
-            }
-            System.out.println("Invalid date format. Use dd/mm/yyyy");
-        }
-
-        // Generar ID único
-        String userId = "U" + String.format("%07d", System.currentTimeMillis() % 10000000);
-        User newUser = new User(name, password, birthdate, userId);
-
-        System.out.println("\nUser registered successfully!");
-        System.out.println("User ID: " + userId);
+        User newUser = new User(name, password, birthDate, id);
+        System.out.println("Cliente registrado con éxito. ID: " + id);
         return newUser;
+    }
+    /**
+     * Desbloquea la cuenta de un cliente.
+     * @param people Lista de personas del sistema
+     * @param sc Scanner para entrada de datos
+     */
+    public void unlockUserAccount(List<Person> people, Scanner sc) {
+        System.out.println("\n--- DESBLOQUEAR CUENTA DE CLIENTE ---");
+        System.out.print("DNI/NIE del cliente: ");
+        String id = sc.nextLine();
+
+        for (Person p : people) {
+            if (p instanceof User && p.getId().equals(id)) { // Usamos getId()
+                if (!p.active) {
+                    p.active = true;
+                    System.out.println("Cuenta desbloqueada correctamente.");
+                    return;
+                } else {
+                    System.out.println("La cuenta ya está activa.");
+                    return;
+                }
+            }
+        }
+        System.out.println("Cliente no encontrado.");
     }
 
     @Override
@@ -92,5 +114,20 @@ public class Employee extends Person implements Serializable {
             return false;
         }
     }
+    /**
+     * IMPLEMENTACIÓN DE getId() - NUEVO MÉTODO
+     * @return Identificador del empleado (su ID numérico como string)
+     */
+    @Override
+    public String getId() {
+        return "EMP" + employeeId; // Formato: EMP1, EMP2, etc.
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Empleado: %s (ID: EMP%d)", name, employeeId);
+    }
+    // ===== MÉTODOS DE DESBLOQUEO =====
+
 }
 

@@ -3,17 +3,20 @@ package Account;
 import java.io.Serializable;
 /**
  * Representa una cuenta de crédito con límites basados en niveles (Sueños).
- * Permite disponer de capital hasta un límite mensual.
- * * @author Gemini
+ * Permite disponer de capital hasta un límite mensual y gestiona los meses de deuda.
+ * @author Scrum5
  * @version 2.0
  */
-public class StandardCreditAccount extends CreditAccount implements Serializable {
+public class
+StandardCreditAccount extends CreditAccount implements Serializable {
     private static final long serialVersionUID = 1L;
-    private int creditLevel;
-    private int monthsInDebt;
+    private int creditLevel; // Nivel de crédito (1, 2, 3)
+    private int monthsInDebt; // Meses consecutivos con saldo negativo
+    private double debtAmount = 0.0; // Monto actual de deuda
     /**
      * Constructor para crear una cuenta de crédito basada en niveles.
-     * * @param entity Entidad bancaria (9999)
+     *
+     * @param entity Entidad bancaria (9999)
      * @param office Oficina (8888)
      * @param accNumber Número de cuenta correlativo
      * @param dc Dígito de control
@@ -46,6 +49,7 @@ public class StandardCreditAccount extends CreditAccount implements Serializable
      */
     public void setMonthsInDebt(int months) { this.monthsInDebt = months; }
 
+    // ===== Implementación de métodos bancarios =====
     @Override
     public void deposit(double amount) {
         if (amount > 0) {
@@ -71,24 +75,72 @@ public class StandardCreditAccount extends CreditAccount implements Serializable
         }
     }
     @Override
-    public void transfer(double amount, BankAccount target) {
-        if (monthsInDebt >= 1) {
-            System.out.println("TRANSFERENCIA BLOQUEADA: Cuenta en mora.");
+    public void transfer(double amount, BankAccount targetAccount) {
+        if (targetAccount == null) {
+            System.out.println("✗ Error: Cuenta destino no válida.");
             return;
         }
-        if (this.balance - amount >= -this.creditLimit) {
-            this.balance -= amount;
-            target.setBalance(target.getBalance() + amount);
-            addMovement("TRANSFER_OUT", -amount, "Transferencia de crédito enviada", target.getIBAN());
-            target.addMovement("TRANSFER_IN", amount, "Transferencia de crédito recibida", this.getIBAN());
+
+        // Verificar que no sea la misma cuenta
+        if (this == targetAccount || this.IBAN.equals(targetAccount.getIBAN())) {
+            System.out.println("✗ Error: No puedes transferir a la misma cuenta.");
+            return;
+        }
+
+        if (amount <= 0) {
+            System.out.println("✗ Error: El monto debe ser mayor a 0.");
+            return;
+        }
+
+        // Verificar límite de crédito
+        if (this.balance - amount < -this.creditLimit) {
+            System.out.printf("✗ Límite de crédito excedido.%n");
+            System.out.printf("  Saldo actual: $%.2f | Límite: $%.2f%n",
+                    this.balance, this.creditLimit);
+            return;
+        }
+
+        // Realizar transferencia
+        this.balance -= amount;
+        targetAccount.setBalance(targetAccount.getBalance() + amount);
+
+        // Registrar movimientos
+        addMovement("TRANSFER_OUT", -amount,
+                "Transferencia a: " + targetAccount.accountAlias,
+                targetAccount.getIBAN());
+
+        targetAccount.addMovement("TRANSFER_IN", amount,
+                "Transferencia de: " + this.accountAlias,
+                this.IBAN);
+
+        System.out.printf("✓ Transferencia de $%.2f realizada con éxito.%n", amount);
+
+        // Actualizar deuda si el balance es negativo
+        if (this.balance < 0) {
+            monthsInDebt++;
+            debtAmount = Math.abs(this.balance);
         }
     }
 
     @Override
-    public void rechargeSIM(double amount) {
+    public void rechargeSIM(double amount, String phoneNumber) { // MODIFICADO
         if (this.balance - amount >= -this.creditLimit) {
             this.balance -= amount;
-            addMovement("SIM_RECHARGE", -amount, "Recarga móvil con crédito", "");
+            addMovement("SIM_RECHARGE", -amount,
+                    "Recarga móvil con crédito al número: " + phoneNumber, "");
+            System.out.printf("✓ Recarga de $%.2f realizada al número: %s%n", amount, phoneNumber);
+
+            // Si el balance es negativo, incrementar meses en deuda
+            if (this.balance < 0) {
+                monthsInDebt++;
+                debtAmount = Math.abs(this.balance);
+            }
+        } else {
+            System.out.printf("✗ No se pudo realizar la recarga. Límite de crédito excedido.%n");
+            System.out.printf("  Saldo actual: $%.2f | Límite: $%.2f%n",
+                    this.balance, this.creditLimit);
         }
     }
+
+    public double getCreditLimit() { return creditLimit;}
 }

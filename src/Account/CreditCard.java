@@ -2,11 +2,18 @@ package Account;
 
 import java.io.Serializable;
 
+/**
+ * Tarjeta de crédito con un límite de crédito y saldo pendiente.
+ * Los pagos y retiros consumen el crédito disponible.
+ *
+ * @author Scrum5
+ * @version 4.1
+ */
 public class CreditCard extends Card implements Serializable {
     private static final long serialVersionUID = 1L;
-    private double creditLimit;
-    private double availableCredit;
-    private double currentBalance;
+    private double creditLimit;       // Límite total de crédito
+    private double availableCredit;   // Crédito disponible actual
+    private double currentBalance;    // Saldo pendiente de pago
 
     public CreditCard(BankAccount linkedAccount, String cardHolder, double creditLimit) {
         super(linkedAccount, cardHolder, "CREDIT");
@@ -57,7 +64,7 @@ public class CreditCard extends Card implements Serializable {
             return false;
         }
 
-        double comission = amount * 0.04;
+        double comission = amount * 0.04;   // Comisión del 4%
         double total = amount + comission;
 
         if (total <= availableCredit) {
@@ -77,7 +84,10 @@ public class CreditCard extends Card implements Serializable {
             return false;
         }
     }
-
+    /**
+     * Permite pagar parte del saldo pendiente de la tarjeta.
+     * @param amount Cantidad a pagar.
+     */
     public void makePaymentToCard(double amount) {
         if (amount > 0 && amount <= currentBalance) {
             currentBalance -= amount;
@@ -92,7 +102,7 @@ public class CreditCard extends Card implements Serializable {
             System.out.println("Crédito disponible: " + availableCredit + "€");
         }
     }
-
+    // Getters
     public double getCreditLimit() { return creditLimit; }
     public double getAvailableCredit() { return availableCredit; }
     public double getCurrentBalance() { return currentBalance; }

@@ -2,15 +2,17 @@ package Data;
 
 import Account.BankAccount;
 import Person.*;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
+import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Clase encargada de la persistencia de datos (guardado y carga en archivos).
+ * Utiliza serialización de objetos.
+ *
+ * @author Scrum5
+ * @version 4.0
+ */
 public class DataPersistence {
     private static final String PERSONS_FILE = "person.dat";
     private static final String ACCOUNTS_FILE = "accounts.dat";
@@ -30,14 +32,14 @@ public class DataPersistence {
         File file = new File("person.dat");
         if (!file.exists()) {
             System.out.println("El archivo person.dat no existe. Creare uno nuevo al guardarlo.");
-            return new ArrayList();
+            return new ArrayList<>();
         } else {
             try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream("person.dat"))) {
                 PersonList container = (PersonList)ois.readObject();
                 return container.getPersons();
             } catch (ClassNotFoundException | IOException e) {
-                System.out.println("Error al cargar el archivo " + ((Exception)e).getMessage());
-                return new ArrayList();
+                System.out.println("Error al cargar el archivo " + e.getMessage());
+                return new ArrayList<>();
             }
         }
     }
@@ -57,20 +59,19 @@ public class DataPersistence {
         File file = new File("accounts.dat");
         if (!file.exists()) {
             System.out.println("El archivo accounts.dat no existe. Se crea uno nuevo.");
-            return new ArrayList();
+            return new ArrayList<>();
         } else {
             try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(file))) {
                 Object obj = ois.readObject();
                 if (obj instanceof BankAccountList) {
-                    BankAccountList container = (BankAccountList)obj;
-                    return container.getAccounts();
+                    return ((BankAccountList) obj).getAccounts();
                 } else {
                     System.out.println("El archivo no contiene una BankAccountList válida");
-                    return new ArrayList();
+                    return new ArrayList<>();
                 }
             } catch (ClassNotFoundException | IOException e) {
-                System.out.println("Error de carga de archivo de cuentas: " + ((Exception)e).getMessage());
-                return new ArrayList();
+                System.out.println("Error de carga de archivo de cuentas: " + e.getMessage());
+                return new ArrayList<>();
             }
         }
     }
@@ -89,7 +90,6 @@ public class DataPersistence {
     public static class DataContainer {
         public List<Person> people;
         public List<BankAccount> accounts;
-
         public DataContainer(List<Person> people, List<BankAccount> accounts) {
             this.people = people;
             this.accounts = accounts;

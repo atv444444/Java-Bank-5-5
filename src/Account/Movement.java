@@ -6,12 +6,16 @@ import java.time.format.DateTimeFormatter;
 
 /**
  * Clase que representa un movimiento/transacción bancaria.
- * Incluye información sobre la operación realizada.
+ * Incluye información sobre la operación realizada: tipo, importe,
+ * saldo posterior, fecha, descripción y cuenta destino.
+ *
+ * @author Scrum5
+ * @version 4.1
  */
 public class Movement implements Serializable {
     private static final long serialVersionUID = 1L;  // Añadido para consistencia en serialización
     private String type = ""; // Tipo: Deposit, withdraw, transfer, recharge
-    private double monto = 0.0; // Monto de la operación
+    private double monto = 0.0; // Importe de la operación
     private double balanceAfter = 0.0; // Saldo después de la operación
     private LocalDateTime timestamp; // Fecha y hora de la operación
     private String description = ""; // Descripción adicional
@@ -41,7 +45,7 @@ public class Movement implements Serializable {
     public String getTargetAccount() { return targetAccount; }
 
     /**
-     * Devuelve una representación formateada del movimiento.
+     * Devuelve una representación formateada del movimiento para mostrar al usuario
      */
     @Override
     public String toString() {
@@ -68,8 +72,7 @@ public class Movement implements Serializable {
 
     /**
      * Obtenemos el tipo de movimiento traducido.
-     */
-    /**
+     *
      * Traducción extendida para soportar el sistema de deudas y tarjetas.
      */
     public String getTypeTranslated() {
