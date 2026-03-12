@@ -1,13 +1,13 @@
 package Person;
 
 import Account.*;
+import PrestamosHipotecarios.Hipoteca;
 import Store.Compra;
 
 import java.io.Serializable;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
 
 /**
  * Representa a un cliente del banco (usuario final).
@@ -29,6 +29,9 @@ public class User extends Person implements Serializable {
     /** Teléfono del cliente de compras */
     private String telefono = "";
 
+    /** Booleano para saber si la nómina está domiciliada */
+    private boolean nominaDomiciliada;          // Indica si el cliente tiene domiciliada la nómina
+
     /** LISTA DE LA COMPRA DEL CLIENTE */
     private List<Compra> compras = new ArrayList<>();
 
@@ -37,6 +40,10 @@ public class User extends Person implements Serializable {
 
     /** Lista de números de teléfono frecuentes para recargas. */
     private List<String> frequentPhoneNumbers = new ArrayList<>();
+
+    /** Lista para las hipotecas
+     */
+    private List<Hipoteca> hipotecas = new ArrayList<>();
 
     /**
      * Constructor básico para registrar un cliente sin datos de tienda.
@@ -48,17 +55,20 @@ public class User extends Person implements Serializable {
      * @param birthDate Fecha de nacimiento en formato DD/MM/AAAA.
      * @param id        Identificador único (ej. "U1234567").
      */
-    public User(String name, String password, String birthDate, String id) {
+    public User(String name, String password, String birthDate, String id, String nombreCliente, String nifClienteHipoteca) {
         super(name, password, birthDate);
         this.id = id;
         this.active = true;
         this.bankAccounts = new ArrayList<>();
         this.frequentPhoneNumbers = new ArrayList<>();
         this.compras = new ArrayList<>();
+        this.nominaDomiciliada = false;
+        this.hipotecas = new ArrayList<>();
         // Datos de tienda por defecto
         this.idCliente = 0;
         this.email = "";
         this.telefono = "";
+
     }
 
     /**
@@ -79,7 +89,12 @@ public class User extends Person implements Serializable {
         this.email = email;
         this.telefono = telefono;
         this.frequentPhoneNumbers = new ArrayList<>();
+        this.hipotecas = new ArrayList<>();
         this.compras = new ArrayList<>();
+    }
+
+    public User(String name, String password, String birthDate) {
+        super(name, password, birthDate);
     }
 
     /**
@@ -167,7 +182,7 @@ public class User extends Person implements Serializable {
     }
 
     /**
-     * Valida que la fecha de nacimiento sea real y el usuario no sea del futuro.
+     * Válida que la fecha de nacimiento sea real y el usuario no sea del futuro.
      * Comprueba también años bisiestos para el mes de febrero.
      * @param date Fecha en formato String DD/MM/AAAA.
      * @return true si la fecha es válida; false si el formato o los días son incorrectos.
@@ -197,6 +212,16 @@ public class User extends Person implements Serializable {
             return day >= 1 && day <= daysInMonth[month - 1];
         } catch (Exception e) {
             return false;
+        }
+    }
+
+    /**
+     * Método para añadir una Hipoteca al Cliente
+     */
+    public void addHipoteca(Hipoteca hipoteca) {
+        if (this.hipotecas == null) { this.hipotecas = new ArrayList<>(); }
+        if (!this.hipotecas.contains(hipoteca)) {
+            this.hipotecas.add(hipoteca);
         }
     }
 
@@ -233,6 +258,10 @@ public class User extends Person implements Serializable {
     public void setIdCliente(int idCliente) { this.idCliente = idCliente; }
     public List<BankAccount> getBankAccounts() { return bankAccounts;}
     public String getId(){ return id;}
+    public boolean isNominaDomiciliada() { return nominaDomiciliada; }
+    public void setNominaDomiciliada(boolean nominaDomiciliada) { this.nominaDomiciliada = nominaDomiciliada; }
+    public List<Hipoteca> getHipotecas() { return new ArrayList<>(hipotecas); }
+
     /**
      * Método de agregación al carrito de la compra
      */

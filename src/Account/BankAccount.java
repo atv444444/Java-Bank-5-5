@@ -1,6 +1,7 @@
 package Account;
 
 import Person.*;
+import Finance.Investment;
 
 import java.io.Serializable;
 import java.math.BigInteger;
@@ -27,6 +28,12 @@ public abstract class BankAccount implements Accounting, Serializable {
     public List<Card> cards = new ArrayList<>();
     protected transient Scanner sc = new Scanner(System.in);
     public List<Movement> movements = new ArrayList<>();
+    private ArrayList<Investment> investments = new ArrayList<>();
+
+    public ArrayList<Investment> getInvestments() {
+        if (investments == null) investments = new ArrayList<>(); // Evita NullPointerException
+        return investments;
+    }
     /**
      * Constructor principal.
      */

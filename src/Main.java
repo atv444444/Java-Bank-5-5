@@ -3,7 +3,6 @@ import Access.AccessScreen;
 
 /**
  * Clase Main donde ponemos en funcionamiento todo el sistema
- *
  * Creando un objeto
  */
 public class Main {

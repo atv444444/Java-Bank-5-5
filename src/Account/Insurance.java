@@ -1,6 +1,7 @@
 package Account;
 
-import Person.Person;
+import Person.*;
+import PrestamosHipotecarios.*;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.Period;
@@ -18,7 +19,8 @@ public abstract class Insurance implements Serializable {
     protected double annualPremium;
     protected boolean isActive;
     protected CoverageLevel coverageLevel;
-
+    protected User cliente;
+    protected Hipoteca hipoteca;
     /**
      * Enum que define los niveles de cobertura disponibles.
      */
@@ -101,6 +103,8 @@ public abstract class Insurance implements Serializable {
     public double getAnnualPremium() { return annualPremium; }
     public boolean isActive() { return isActive; }
     public CoverageLevel getCoverageLevel() { return coverageLevel; }
+    public void setCliente(User cliente) { this.cliente = cliente; }
+    public void setHipoteca(Hipoteca hipoteca) { this. hipoteca = hipoteca; }
 
     @Override
     public String toString() {

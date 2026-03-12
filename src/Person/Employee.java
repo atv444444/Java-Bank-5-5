@@ -55,7 +55,7 @@ public class Employee extends Person implements Serializable {
             }
         } while (!checkPassword(password));
 
-        User newUser = new User(name, password, birthDate, id);
+        User newUser = new User(name, password, birthDate);
         System.out.println("Cliente registrado con éxito. ID: " + id);
         return newUser;
     }

@@ -4,6 +4,7 @@ import Account.*;
 import Data.DataPersistence;
 import Person.*;
 import Service.*;
+import Finance.*;
 
 
 import java.io.Serializable;
@@ -29,6 +30,7 @@ public class AccessScreen implements Serializable {
     private transient StatisticsService statisticsService;
     private transient BankManager bankManager;
     private transient InsuranceManager insuranceManager; // NUEVO: Gestor de seguros
+    private transient FinanceService financeService; // Mi propuesta
 
 
     /**
@@ -55,6 +57,7 @@ public class AccessScreen implements Serializable {
         bankManager = new BankManager(people, accounts, sc);
         insuranceManager = new InsuranceManager();
         insuranceManager.loadFromFile("insurances.dat");
+        this.financeService = new FinanceService(people, accounts, sc);
     }
 
     /**
@@ -140,10 +143,10 @@ public class AccessScreen implements Serializable {
      */
     public void accountMenu(User user) {
         int option = 0;
-        while (option != 11) {
+        while (option != 13) {
             System.out.println("\n[CLIENT MENU] Hello " + user.name);
             System.out.println("1. View Balance | 2. Transfer | 3. Deposit | 4. Withdraw | 5. Monthly Closing (Pay Debt)");
-            System.out.println("6. History | 7. SIM Recharge | 8. Cards Management | 9. Insurance Management | 10. Menú de la Tienda | 10. Log Out");
+            System.out.println("6. History | 7. SIM Recharge | 8. Cards Management | 9. Insurance Management | 10. Menú de la Tienda | 11. Hipótecas | 12. Loans & Invest | 13. Log Out");
             System.out.print("Your choice: ");
 
             if (sc.hasNextInt()) {
@@ -158,18 +161,13 @@ public class AccessScreen implements Serializable {
                     case 6 -> accountService.showMovementHistory(user);
                     case 7 -> accountService.rechargeSIM(user);
                     case 8 -> cardService.cardManagementMenu(user);
-                    case 9 -> { // Opcion de seguros
-                        InsuranceMenu insuranceMenu = new InsuranceMenu(user);
-                        insuranceMenu.showMainMenu();
-                    }
-                    case 10 -> {
-                        TiendaService tiendaService = new TiendaService(sc);
-                        tiendaService.menuTienda(user);
-                        }
-                    case 11 -> System.out.println("Logging out...");
+                    case 9 -> new InsuranceMenu(user).showMainMenu();
+                    case 10 -> new TiendaService(sc).menuTienda(user); // Llamada a tienda
+                    case 11 -> new MortgageService(sc, insuranceManager).menuHipotecas(user); // Llamada a hipótecas
+                    case 12 -> financeService.showFinanceMenu(user);
+                    case 13 -> System.out.println("Logging out...");
                 }
-                DataPersistence.saveAllData(people, accounts);
-                insuranceManager.saveToFile("insurances.dat");
+                saveProgress();
             } else {
                 System.out.println("Invalid input");
                 sc.nextLine();
@@ -194,24 +192,13 @@ public class AccessScreen implements Serializable {
                 choice = sc.nextInt();
                 sc.nextLine();
                 switch (choice) {
-                    case 1 -> {
-                        // Registra nuevo cliente
-                        User u = emp.registerUser();
-                        if (u != null) {
-                            people.add(u);
-                            System.out.println("Cliente registrado");
-                        }
-                    }
+                    case 1 -> { User u = emp.registerUser(); if (u!=null) people.add(u); }// Registra nuevo cliente
                     case 2 -> bankManager.createAccountForUser(emp);  // Crea cuenta para cliente existente
                     case 3 -> emp.unlockUserAccount(people, sc);  // Desbloquea cuenta de cliente
                     case 4 -> System.out.println("Logging out...");
                     default -> System.out.println("Invalid option.");
                 }
-                DataPersistence.saveAllData(people, accounts);
-                insuranceManager.saveToFile("insurances.dat"); // Guarda seguros
-            } else {
-                System.out.println("Please enter a number.");
-                sc.nextLine();
+                saveProgress();
             }
         }
     }
@@ -239,7 +226,8 @@ public class AccessScreen implements Serializable {
                         }
                     }
                     case 2 -> bankManager.createAccountForUser(gerente);  // Crear cuenta para cliente
-                    case 3 -> gerente.unlockUserAccount(people, sc);  // Desbloquear cuenta de cliente (igual que empleado)
+                    case 3 ->
+                            gerente.unlockUserAccount(people, sc);  // Desbloquear cuenta de cliente (igual que empleado)
                     case 4 -> {
                         // Registrar staff (empleado o gerente)
                         Person p = gerente.registerStaff();
@@ -252,12 +240,16 @@ public class AccessScreen implements Serializable {
                     case 7 -> statisticsService.showSystemStatistics(people, accounts);
                     case 8 -> System.out.println("Logging out...");
                 }
-                DataPersistence.saveAllData(people, accounts);
-                insuranceManager.saveToFile("insurances.dat"); // Guarda seguros
+                saveProgress();
             } else {
                 System.out.println("Please enter a number.");
                 sc.nextLine();
             }
         }
+    }
+
+    private void saveProgress() {
+        DataPersistence.saveAllData(people, accounts);
+        insuranceManager.saveToFile("insurances.dat"); // Guarda seguros
     }
 }
